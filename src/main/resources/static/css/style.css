@@ -1,0 +1,99 @@
+:root {
+  --turf: #1b7a43;
+  --turf-dark: #125a30;
+  --chalk: #f7f9f6;
+  --charcoal: #1f2622;
+  --amber: #e0a72e;
+  --line: #d9e2dc;
+}
+
+body {
+  background-color: var(--chalk);
+  color: var(--charcoal);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.navbar-turf {
+  background: linear-gradient(120deg, var(--turf-dark), var(--turf));
+}
+
+.navbar-turf .navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.navbar-turf .navbar-brand::before {
+  content: "\26BD";
+  margin-right: 0.4rem;
+}
+
+.btn-turf {
+  background-color: var(--turf);
+  border-color: var(--turf);
+  color: #fff;
+}
+.btn-turf:hover {
+  background-color: var(--turf-dark);
+  border-color: var(--turf-dark);
+  color: #fff;
+}
+
+.btn-outline-turf {
+  color: var(--turf);
+  border-color: var(--turf);
+}
+.btn-outline-turf:hover {
+  background-color: var(--turf);
+  color: #fff;
+}
+
+.badge-open {
+  background-color: var(--amber);
+  color: #241a00;
+}
+.badge-confirmed {
+  background-color: var(--turf);
+}
+.badge-cancelled {
+  background-color: #9aa39c;
+}
+.badge-private {
+  background-color: var(--charcoal);
+}
+
+.field-card {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  transition: box-shadow 0.15s ease;
+}
+.field-card:hover {
+  box-shadow: 0 4px 14px rgba(27, 122, 67, 0.12);
+}
+
+.pitch-stripe {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(27, 122, 67, 0.06),
+    rgba(27, 122, 67, 0.06) 40px,
+    transparent 40px,
+    transparent 80px
+  );
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.section-title {
+  font-weight: 700;
+  border-left: 4px solid var(--turf);
+  padding-left: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.auth-card {
+  max-width: 420px;
+  margin: 4rem auto;
+}

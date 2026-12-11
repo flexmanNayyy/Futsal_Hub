@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Futsal Hub</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-dark navbar-turf mb-4">
+  <div class="container">
+    <span class="navbar-brand mb-0 h1">Futsal Hub</span>
+    <div id="navTeamInfo" class="d-flex align-items-center hidden">
+      <span class="text-white me-3">Signed in as <strong id="navTeamName"></strong></span>
+      <button class="btn btn-sm btn-outline-light" onclick="logout()">Log out</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- AUTH VIEW -->
+  <div id="authView">
+    <div class="card auth-card shadow-sm">
+      <div class="card-body">
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#loginTab">Log in</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#registerTab">Register team</button></li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="loginTab">
+            <form onsubmit="return handleLogin(event)">
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" id="loginEmail" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-control" id="loginPassword" required>
+              </div>
+              <div id="loginError" class="alert alert-danger py-2 hidden"></div>
+              <button type="submit" class="btn btn-turf w-100">Log in</button>
+            </form>
+          </div>
+          <div class="tab-pane fade" id="registerTab">
+            <form onsubmit="return handleRegister(event)">
+              <div class="mb-3">
+                <label class="form-label">Team name</label>
+                <input type="text" class="form-control" id="regName" required minlength="2">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" id="regEmail" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Contact phone</label>
+                <input type="text" class="form-control" id="regPhone">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-control" id="regPassword" required minlength="6">
+              </div>
+              <div id="registerError" class="alert alert-danger py-2 hidden"></div>
+              <button type="submit" class="btn btn-turf w-100">Create team account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboardView" class="hidden">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="section-title mb-0">Fields</h4>
+      <button class="btn btn-turf" data-bs-toggle="modal" data-bs-target="#createBookingModal">+ Book a field</button>
+    </div>
+    <div id="fieldsRow" class="row g-3 mb-5"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="section-title mb-0">Search bookings</h4>
+    </div>
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label small">Field</label>
+            <select id="searchField" class="form-select">
+              <option value="">Any field</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small">Date</label>
+            <input type="date" id="searchDate" class="form-control">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small">Status</label>
+            <select id="searchStatus" class="form-select">
+              <option value="">Any</option>
+              <option value="PENDING">Pending</option>
+              <option value="CONFIRMED">Confirmed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small">Type</label>
+            <select id="searchType" class="form-select">
+              <option value="">Any</option>
+              <option value="PRIVATE">Private</option>
+              <option value="OPEN_CHALLENGE">Open challenge</option>
+            </select>
+          </div>
+          <div class="col-md-2 d-flex gap-2">
+            <button class="btn btn-turf w-100" onclick="runBookingSearch()">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="searchResultsList" class="mb-5"></div>
+
+    <h4 class="section-title">Open challenges — other teams looking for an opponent</h4>
+    <div id="openChallengesList" class="mb-5"></div>
+
+    <h4 class="section-title">My bookings</h4>
+    <div id="myBookingsList" class="mb-5"></div>
+
+    <!-- ADMIN: field management, only shown when the logged-in team has isAdmin=true -->
+    <div id="adminSection" class="hidden">
+      <hr class="my-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="section-title mb-0">Manage fields <span class="badge bg-dark ms-1">Admin</span></h4>
+        <button class="btn btn-turf" onclick="openFieldModal()">+ Add field</button>
+      </div>
+      <div class="table-responsive mb-5">
+        <table class="table align-middle">
+          <thead>
+            <tr><th>Name</th><th>Location</th><th>Price / hr</th><th class="text-end">Actions</th></tr>
+          </thead>
+          <tbody id="adminFieldsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Admin: Add/Edit Field Modal -->
+<div class="modal fade" id="fieldModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="fieldModalTitle">Add field</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="fieldForm" onsubmit="return handleSaveField(event)">
+          <input type="hidden" id="fieldId">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" id="fieldName" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Location</label>
+            <input type="text" class="form-control" id="fieldLocation">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Price per hour</label>
+            <input type="number" step="0.01" min="0.01" class="form-control" id="fieldPrice" required>
+          </div>
+          <div id="fieldFormError" class="alert alert-danger py-2 hidden"></div>
+          <button type="submit" class="btn btn-turf w-100">Save field</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Booking Modal -->
+<div class="modal fade" id="createBookingModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Book a field</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="createBookingForm" onsubmit="return handleCreateBooking(event)">
+          <div class="mb-3">
+            <label class="form-label">Field</label>
+            <select id="bookingField" class="form-select" required></select>
+          </div>
+          <div class="row">
+            <div class="col mb-3">
+              <label class="form-label">Start time</label>
+              <input type="datetime-local" class="form-control" id="bookingStart" required>
+            </div>
+            <div class="col mb-3">
+              <label class="form-label">End time</label>
+              <input type="datetime-local" class="form-control" id="bookingEnd" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label d-block">Booking mode</label>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="bookingMode" id="modeOpen" value="OPEN_CHALLENGE" checked onchange="toggleOpponentField()">
+              <label class="btn btn-outline-turf" for="modeOpen">Open Challenge</label>
+
+              <input type="radio" class="btn-check" name="bookingMode" id="modePrivate" value="PRIVATE" onchange="toggleOpponentField()">
+              <label class="btn btn-outline-turf" for="modePrivate">Private (opponent known)</label>
+            </div>
+          </div>
+
+          <div class="mb-3 hidden" id="opponentFieldWrap">
+            <label class="form-label">Opponent team ID</label>
+            <input type="number" class="form-control" id="bookingOpponentId" placeholder="Ask the opposing team for their team ID">
+            <div class="form-text">Private bookings lock the field in immediately with this opponent.</div>
+          </div>
+
+          <div id="createBookingError" class="alert alert-danger py-2 hidden"></div>
+          <button type="submit" class="btn btn-turf w-100">Confirm</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Requests Modal (for a booking the current team is hosting) -->
+<div class="modal fade" id="requestsModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Challenge requests</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="requestsList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
